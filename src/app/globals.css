@@ -1,0 +1,303 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f7f8;
+  --foreground: #171717;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-sora);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* RANGI ZA BRAND: weka rangi zako hapa. Kwa sasa ni kijivu (tupu).
+     brand-blue = rangi kuu, brand-orange = rangi ya pili (accent). */
+  --color-brand-blue: #3f3f46;
+  --color-brand-blue-dark: #27272a;
+  --color-brand-blue-light: #f4f4f5;
+  --color-brand-orange: #71717a;
+  --color-brand-orange-dark: #52525b;
+  --color-brand-orange-light: #f4f4f5;
+
+  /* Softer, layered shadows and rounder corners */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-sora), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: #cfe0fa;
+}
+
+/* Thin, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cdd5e2 transparent;
+}
+
+button:not(:disabled),
+[role="button"],
+select,
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
+}
+
+/* Belt-and-suspenders on top of `color-scheme: light` above: pin form
+   control text/background explicitly so no browser dark-mode heuristic
+   (e.g. Chrome for Android's "force dark") can invert them independently
+   of the rest of the page. iOS Safari also needs -webkit-appearance reset
+   to stop it applying native (dark-aware) chrome to inputs/selects. */
+input,
+textarea,
+select {
+  background-color: #ffffff;
+  color: #171717;
+}
+
+input,
+textarea {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a0b4;
+}
+
+/* Text-like fields: rounder corners, a calm hover, and a clear focus ring
+   in the brand blue. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 0.5rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):hover,
+select:hover,
+textarea:hover {
+  border-color: #b4bfd1;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-brand-blue);
+  box-shadow: 0 0 0 3px rgba(13, 78, 166, 0.14);
+}
+
+/* Checkboxes / radios follow the brand colour */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-brand-blue);
+}
+
+/* Tables: figures line up, rows respond to the pointer */
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+tbody tr:hover {
+  background-color: rgba(234, 241, 252, 0.45);
+}
+
+thead th {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* App-wide arrangement: every page inherits these                    */
+/* ------------------------------------------------------------------ */
+
+/* Cards: no outline, deeper soft shadow, larger corners. Matches the
+   white bordered panels used on every page. */
+[class*="rounded-xl"][class*="border-zinc-200"][class*="bg-white"],
+[class*="rounded-2xl"][class*="border-zinc-200"][class*="bg-white"] {
+  border-color: transparent;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 28px rgba(13, 78, 166, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Page titles get an accent bar so every screen has the same strong head */
+main h1 {
+  font-size: 1.85rem;
+  line-height: 1.15;
+}
+
+main h1::after {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-brand-orange);
+}
+
+/* Solid action buttons become pills */
+button[class*="bg-brand-blue"]:not([class*="bg-brand-blue-light"]),
+a[class*="bg-brand-blue"]:not([class*="bg-brand-blue-light"]),
+button[class*="bg-brand-orange"]:not([class*="bg-brand-orange-light"]),
+a[class*="bg-brand-orange"]:not([class*="bg-brand-orange-light"]) {
+  border-radius: 9999px;
+  padding-left: 1.1rem;
+  padding-right: 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(13, 78, 166, 0.22);
+}
+
+/* Outline buttons: pill too, so primary/secondary read as one family */
+button[class*="rounded-lg"][class*="border-zinc-300"],
+a[class*="rounded-lg"][class*="border-zinc-300"] {
+  border-radius: 9999px;
+}
+
+/* Tables: each row is its own soft tile instead of ruled lines */
+table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+thead th {
+  border-bottom: 0 !important;
+  background: transparent;
+  padding-bottom: 4px;
+}
+
+tbody tr {
+  background: #f6f9fe;
+  border: 0 !important;
+}
+
+tbody tr:hover {
+  background: #e8f0fb;
+}
+
+tbody td {
+  border: 0 !important;
+}
+
+tbody td:first-child,
+thead th:first-child {
+  padding-left: 0.9rem;
+  border-top-left-radius: 0.85rem;
+  border-bottom-left-radius: 0.85rem;
+}
+
+tbody td:last-child,
+thead th:last-child {
+  padding-right: 0.9rem;
+  border-top-right-radius: 0.85rem;
+  border-bottom-right-radius: 0.85rem;
+}
+
+tbody tr td {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+  main h1::after {
+    display: none;
+  }
+  table {
+    border-spacing: 0;
+  }
+  tbody tr {
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones: tables become stacked cards, so nothing scrolls sideways.  */
+/* Labels come from each column's <th>, copied by TableLabels.        */
+/* ------------------------------------------------------------------ */
+@media screen and (max-width: 767.98px) {
+  table[data-rt] { display: block; width: 100%; min-width: 0 !important; }
+  table[data-rt] thead { display: none; }
+  table[data-rt] tbody, table[data-rt] tfoot { display: block; }
+  table[data-rt] tr {
+    display: block;
+    margin-bottom: 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+  table[data-rt] td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.3rem 0 !important;
+    border: 0 !important;
+    text-align: right;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  table[data-rt] td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 45%;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #71717a;
+  }
+  table[data-rt] td:not([data-label])::before,
+  table[data-rt] td[data-label=""]::before { display: none; }
+  table[data-rt] td:not([data-label]),
+  table[data-rt] td[data-label=""] { justify-content: flex-end; }
+  div[class*="overflow-x-auto"]:has(> table[data-rt]) { overflow-x: visible; }
+}
