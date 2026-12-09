@@ -12,6 +12,7 @@ interface Template {
 
 interface Settings {
   configured: boolean;
+  gateway: "android" | "gateway" | null;
   senderId: string;
   officePhone: string;
   templates: Template[];
@@ -37,6 +38,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 const STATUS_LABEL: Record<string, string> = {
   SENT: "Sent",
+
   FAILED: "Failed",
   QUEUED: "Sending",
   NOT_CONFIGURED: "Waiting for gateway",
@@ -136,13 +138,23 @@ export function SmsTab() {
       >
         {settings.configured ? (
           <p>
-            <strong>SMS gateway connected.</strong> Automatic messages are being sent
-            {settings.senderId ? ` as ${settings.senderId}` : ""}.
+            {settings.gateway === "android" ? (
+              <>
+                <strong>Sending through your Android phone (free).</strong> SMS go out from the phone&apos;s SIM. Keep the
+                phone on, charged and online with the SMS Gateway app running.
+              </>
+            ) : (
+              <>
+                <strong>SMS gateway connected.</strong> Automatic messages are being sent
+                {settings.senderId ? ` as ${settings.senderId}` : ""}.
+              </>
+            )}
           </p>
         ) : (
           <p>
             <strong>No SMS gateway connected yet.</strong> Automations are set up and every message is recorded in the log
-            below, but nothing reaches phones until a gateway is added (SMS_API_URL and SMS_API_KEY in Vercel settings).
+            below, but nothing reaches phones until one is connected. Free option: an Android phone with the SMS Gateway app
+            (add SMS_ANDROID_USER and SMS_ANDROID_PASSWORD in Vercel settings).
           </p>
         )}
       </div>

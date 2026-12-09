@@ -4,16 +4,22 @@ import { COMPANY } from "./brand";
 /**
  * SMS automation.
  *
- * The gateway is deliberately left blank. To connect one later, set these
- * environment variables (Vercel → Settings → Environment Variables):
+ * Two ways to send, chosen by environment variables (Vercel → Settings →
+ * Environment Variables). Until one is set, every message is recorded with
+ * status NOT_CONFIGURED.
  *
- *   SMS_API_URL     the gateway's "send SMS" endpoint (HTTPS)
- *   SMS_API_KEY     its API key / token
- *   SMS_SENDER_ID   the approved sender name, e.g. DIVINECARE (optional)
+ * 1. Free: your own Android phone, with the open-source "SMS Gateway for
+ *    Android" app (sms-gate.app) in Cloud mode. SMS go out from the phone's
+ *    SIM, paid by its SMS bundle.
+ *      SMS_ANDROID_USER       username shown in the app (Cloud Server section)
+ *      SMS_ANDROID_PASSWORD   password shown in the app
+ *      SMS_ANDROID_URL        optional, default https://api.sms-gate.app/3rdparty/v1
  *
- * and, if the gateway needs a different request shape, adapt
- * `sendThroughGateway` below. That is the only function that talks to it.
- * Until then every message is recorded with status NOT_CONFIGURED.
+ * 2. A paid SMS gateway (sender name such as DIVINECARE):
+ *      SMS_API_URL, SMS_API_KEY, SMS_SENDER_ID
+ *    adapt `sendThroughHttpGateway` to its request shape.
+ *
+ * If both are set, the Android phone is used.
  */
 
 export const SMS_TEMPLATE_KEYS = ["booking_received", "admin_alert", "followup", "visit_reminder"] as const;
@@ -49,8 +55,22 @@ export const SMS_DEFAULTS: Record<SmsTemplateKey, { label: string; when: string;
 const settingKey = (k: SmsTemplateKey, part: "text" | "enabled") => `sms_${k}_${part}`;
 const OFFICE_KEY = "sms_office_phone";
 
-export function smsConfigured(): boolean {
+function androidConfigured(): boolean {
+  return Boolean(process.env.SMS_ANDROID_USER && process.env.SMS_ANDROID_PASSWORD);
+}
+
+function httpGatewayConfigured(): boolean {
   return Boolean(process.env.SMS_API_URL && process.env.SMS_API_KEY);
+}
+
+export function smsConfigured(): boolean {
+  return androidConfigured() || httpGatewayConfigured();
+}
+
+export function smsGatewayName(): "android" | "gateway" | null {
+  if (androidConfigured()) return "android";
+  if (httpGatewayConfigured()) return "gateway";
+  return null;
 }
 
 /** 0627 858 827 / +255627858827 / 255627858827 → 255627858827 */
@@ -65,6 +85,7 @@ export function normalizePhone(raw: string): string | null {
 
 export interface SmsSettings {
   configured: boolean;
+  gateway: "android" | "gateway" | null;
   senderId: string;
   officePhone: string;
   templates: { key: SmsTemplateKey; label: string; when: string; enabled: boolean; text: string }[];
@@ -77,6 +98,7 @@ export async function getSmsSettings(): Promise<SmsSettings> {
   const map = new Map(rows.map((r) => [r.key, r.value ?? ""]));
   return {
     configured: smsConfigured(),
+    gateway: smsGatewayName(),
     senderId: process.env.SMS_SENDER_ID ?? "",
     officePhone: map.get(OFFICE_KEY) || COMPANY.phone,
     templates: SMS_TEMPLATE_KEYS.map((key) => {
@@ -115,8 +137,44 @@ export function fillTemplate(text: string, vars: Record<string, string | null | 
   return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? "").toString()).replace(/\s{2,}/g, " ").trim();
 }
 
-/** The only place that talks to the gateway. Blank until one is chosen. */
-async function sendThroughGateway(to: string, body: string): Promise<{ ok: boolean; ref?: string; error?: string }> {
+type GatewayResult = { ok: boolean; ref?: string; error?: string };
+
+/** Free: SMS Gateway for Android, Cloud mode (https://docs.sms-gate.app). */
+async function sendThroughAndroid(to: string, body: string, id: string): Promise<GatewayResult> {
+  const base = (process.env.SMS_ANDROID_URL || "https://api.sms-gate.app/3rdparty/v1").replace(/\/+$/, "");
+  const auth = Buffer.from(`${process.env.SMS_ANDROID_USER}:${process.env.SMS_ANDROID_PASSWORD}`).toString("base64");
+  const payload = JSON.stringify({ id, textMessage: { text: body }, phoneNumbers: [`+${to}`] });
+  const post = (path: string) =>
+    fetch(`${base}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
+      body: payload,
+    });
+  try {
+    let res = await post("/messages");
+    // Older servers use the singular path.
+    if (res.status === 404) res = await post("/message");
+    const text = await res.text();
+    if (!res.ok) return { ok: false, error: `${res.status} ${text.slice(0, 200)}` };
+    let ref = id;
+    try {
+      ref = JSON.parse(text).id ?? id;
+    } catch {
+      // keep our id
+    }
+    return { ok: true, ref };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Network error" };
+  }
+}
+
+async function sendThroughGateway(to: string, body: string, id: string): Promise<GatewayResult> {
+  if (androidConfigured()) return sendThroughAndroid(to, body, id);
+  return sendThroughHttpGateway(to, body);
+}
+
+/** A paid HTTP SMS gateway. Adapt the request shape to the chosen provider. */
+async function sendThroughHttpGateway(to: string, body: string): Promise<GatewayResult> {
   const url = process.env.SMS_API_URL!;
   const key = process.env.SMS_API_KEY!;
   try {
@@ -166,7 +224,7 @@ export async function sendSms(input: SendSmsInput): Promise<{ id: string; status
   if (!row) return null; // already sent for this record
   if (!smsConfigured()) return { id: row.id, status: "NOT_CONFIGURED" };
 
-  const r = await sendThroughGateway(to, input.body);
+  const r = await sendThroughGateway(to, input.body, row.id);
   await query(
     `UPDATE sms_messages SET status = $2, provider_ref = $3, error = $4, sent_at = CASE WHEN $2 = 'SENT' THEN now() END
       WHERE id = $1`,
