@@ -75,7 +75,7 @@ export default async function InvoicePrintPage(
           <img
             src={COMPANY.logoMark}
             alt={BRAND.name}
-            className="h-12 w-12 object-contain"
+            className="h-24 w-24 object-contain"
           />
           <div>
             <p className="text-lg font-bold" style={{ color: BRAND.blue }}>

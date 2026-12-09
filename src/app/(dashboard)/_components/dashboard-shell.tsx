@@ -134,7 +134,7 @@ export function DashboardShell({
             <img
               src={COMPANY.logoMark}
               alt=""
-              className="h-10 w-10 rounded-xl bg-white object-contain p-1 shadow-sm"
+              className="h-14 w-14 rounded-full bg-white object-contain shadow-md ring-2 ring-white/40"
             />
             <span className="hidden leading-tight sm:block lg:hidden xl:block">
               <span className="font-display block text-[15px] font-bold">

@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   brand: { flexDirection: "row", alignItems: "center" },
-  logo: { width: 52, height: 52, objectFit: "contain", marginRight: 12 },
+  logo: { width: 84, height: 84, objectFit: "contain", marginRight: 12 },
   companyName: { fontSize: 17, fontWeight: 700, color: BRAND.blue },
   companyTagline: { fontSize: 7, color: MUTED, marginTop: 2, letterSpacing: 0.8 },
   companyMeta: { fontSize: 7.5, color: MUTED, marginTop: 3 },
