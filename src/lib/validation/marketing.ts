@@ -40,6 +40,12 @@ export const socialLinksSchema = z.object({
   social_instagram_url: z.string().trim().max(500).optional().or(z.literal("")),
   social_whatsapp_url: z.string().trim().max(500).optional().or(z.literal("")),
   social_website_url: z.string().trim().max(500).optional().or(z.literal("")),
+  social_tiktok_url: z.string().trim().max(500).optional().or(z.literal("")),
+  social_x_url: z.string().trim().max(500).optional().or(z.literal("")),
+  social_linkedin_url: z.string().trim().max(500).optional().or(z.literal("")),
+  social_youtube_url: z.string().trim().max(500).optional().or(z.literal("")),
+  social_google_url: z.string().trim().max(500).optional().or(z.literal("")),
+  social_google_review_url: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
 export type SocialLinksInput = z.infer<typeof socialLinksSchema>;

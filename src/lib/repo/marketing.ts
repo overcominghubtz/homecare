@@ -94,6 +94,12 @@ const SOCIAL_LINK_KEYS = [
   "social_instagram_url",
   "social_whatsapp_url",
   "social_website_url",
+  "social_tiktok_url",
+  "social_x_url",
+  "social_linkedin_url",
+  "social_youtube_url",
+  "social_google_url",
+  "social_google_review_url",
 ] as const;
 
 export async function getSocialLinks(): Promise<Record<string, string>> {

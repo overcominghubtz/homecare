@@ -9,6 +9,7 @@ import {
   MessageSquareWarning,
   Settings as SettingsIcon,
 } from "@/components/icons";
+import { WebsiteAnalyticsTab } from "./website-analytics-tab";
 
 type Platform = "FACEBOOK" | "INSTAGRAM" | "WHATSAPP" | "TIKTOK" | "X" | "OTHER";
 
@@ -129,6 +130,11 @@ function SocialReportsTab() {
     { key: "social_facebook_url", label: "Facebook" },
     { key: "social_instagram_url", label: "Instagram" },
     { key: "social_whatsapp_url", label: "WhatsApp" },
+    { key: "social_tiktok_url", label: "TikTok" },
+    { key: "social_x_url", label: "X (Twitter)" },
+    { key: "social_linkedin_url", label: "LinkedIn" },
+    { key: "social_youtube_url", label: "YouTube" },
+    { key: "social_google_url", label: "Google Business Profile" },
   ].filter((f) => links[f.key]);
 
   return (
@@ -177,55 +183,14 @@ function SocialReportsTab() {
 }
 
 function WebsiteTab() {
-  const [links, setLinks] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
-
+  const [websiteUrl, setWebsiteUrl] = useState<string | undefined>(undefined);
   useEffect(() => {
     fetch("/api/marketing/social-links")
       .then((r) => r.json())
-      .then((json) => {
-        setLinks(json.links ?? {});
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+      .then((json) => setWebsiteUrl(json.links?.social_website_url || undefined))
+      .catch(() => undefined);
   }, []);
-
-  const websiteUrl = links.social_website_url;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-6 shadow-sm">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
-            <Globe className="h-5 w-5" />
-          </span>
-          <div>
-            <h2 className="text-sm font-semibold text-zinc-900">
-              Website analytics aren&apos;t connected yet
-            </h2>
-            <p className="mt-1 text-sm text-zinc-500">
-              Sessions, bounce rate, and traffic data require connecting an
-              analytics provider (e.g. Google Analytics) for the site below.
-              Nothing is shown here rather than made-up figures.
-            </p>
-          </div>
-        </div>
-      </div>
-      {!loading && websiteUrl && (
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold text-zinc-900">Website on file</h3>
-          <a
-            href={websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-brand-blue hover:underline"
-          >
-            {websiteUrl}
-          </a>
-        </div>
-      )}
-    </div>
-  );
+  return <WebsiteAnalyticsTab websiteUrl={websiteUrl} />;
 }
 
 interface PlatformBreakdown {
@@ -750,6 +715,12 @@ function LinksTab() {
     { key: "social_instagram_url", label: "Instagram URL" },
     { key: "social_whatsapp_url", label: "WhatsApp Business URL" },
     { key: "social_website_url", label: "Website" },
+    { key: "social_tiktok_url", label: "TikTok URL" },
+    { key: "social_x_url", label: "X (Twitter) URL" },
+    { key: "social_linkedin_url", label: "LinkedIn URL" },
+    { key: "social_youtube_url", label: "YouTube URL" },
+    { key: "social_google_url", label: "Google Business Profile (Maps link)" },
+    { key: "social_google_review_url", label: "Google review link (“Write a review”)" },
   ];
 
   if (loading) {
@@ -764,6 +735,7 @@ function LinksTab() {
       <h2 className="text-sm font-semibold text-zinc-900">
         Company Social Media Links
       </h2>
+      <p className="-mt-1 text-xs text-zinc-500">Links you fill in here appear on the website automatically (icons in the header area and footer, plus the Google buttons).</p>
       {FIELDS.map((f) => (
         <div key={f.key} className="flex flex-col gap-1">
           <label className="text-xs font-medium text-zinc-600">{f.label}</label>

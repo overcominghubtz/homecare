@@ -1,15 +1,15 @@
 import { APP_NAME } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Poppins, Geist_Mono } from "next/font/google";
+import { Nunito_Sans, Montserrat, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const jakarta = DM_Sans({
+const jakarta = Nunito_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const sora = Poppins({
+const sora = Montserrat({
   variable: "--font-sora",
   subsets: ["latin"],
   weight: ["500", "600", "700", "800"],

@@ -4,6 +4,34 @@ import { checkIntegrationKey } from "@/lib/integration-auth";
 import { createBookingSchema } from "@/lib/validation/bookings";
 import { createBooking } from "@/lib/repo/bookings";
 import { ensureIntegrationUser } from "@/lib/repo/integration-user";
+import { query } from "@/lib/db";
+import { notifyOnce, pushConfigured } from "@/lib/push";
+
+/** Push alert to every approved admin; failures never block the booking. */
+async function alertAdmins(booking: { id: string }, name: string, service: string) {
+  if (!pushConfigured()) return;
+  try {
+    const admins = await query<{ id: string }>(
+      `SELECT id FROM users WHERE role = 'ADMIN' AND status = 'APPROVED'`
+    );
+    await Promise.all(
+      admins.map((a) =>
+        notifyOnce({
+          userId: a.id,
+          kind: "website_booking",
+          dedupeKey: `website_booking:${booking.id}:${a.id}`,
+          payload: {
+            title: "New booking from the website",
+            body: `${name}: ${service}`,
+            url: `/bookings/${booking.id}`,
+          },
+        }).catch(() => null)
+      )
+    );
+  } catch {
+    // Alerts are best effort.
+  }
+}
 
 /**
  * Mlango wa kupokea bookings kutoka app ya wateja.
@@ -59,6 +87,8 @@ export async function POST(req: NextRequest) {
     source: d.source ?? "WEBSITE",
     sourceDetail: d.sourceDetail ? d.sourceDetail : null,
   });
+
+  await alertAdmins(booking, d.fullName, d.serviceType);
 
   return NextResponse.json({ booking }, { status: 201 });
 }
