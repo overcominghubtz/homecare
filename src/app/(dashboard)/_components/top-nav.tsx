@@ -73,10 +73,10 @@ export function TopNav({
       {dashboard && (
         <Link
           href="/dashboard"
-          className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
             isActivePath("/dashboard")
-              ? "bg-brand-blue text-white"
-              : "text-zinc-600 hover:bg-brand-blue-light hover:text-brand-blue"
+              ? "bg-white text-brand-blue shadow-sm"
+              : "text-blue-50 hover:bg-white/10 hover:text-white"
           }`}
         >
           <dashboard.icon className="h-[18px] w-[18px]" />
@@ -101,15 +101,15 @@ export function TopNav({
               type="button"
               onClick={() => setOpen(isOpen ? null : group.key)}
               aria-expanded={isOpen}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
                 active
-                  ? "bg-brand-blue-light text-brand-blue"
-                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                  ? "bg-white/15 text-white ring-1 ring-white/25"
+                  : "text-blue-50 hover:bg-white/10 hover:text-white"
               }`}
             >
               {group.label(role)}
               {groupBadge > 0 && (
-                <span className="rounded-full bg-brand-orange px-1.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-brand-orange px-1.5 text-[10px] font-bold text-brand-blue-dark">
                   {groupBadge}
                 </span>
               )}
@@ -120,7 +120,7 @@ export function TopNav({
             </button>
 
             {isOpen && (
-              <div className="absolute left-0 z-50 mt-2 w-72 rounded-2xl border border-zinc-200 bg-white p-2 shadow-lg">
+              <div className="absolute left-0 z-50 mt-3 w-72 rounded-2xl border border-zinc-200 bg-white p-2 text-zinc-700 shadow-xl">
                 {groupItems.map((item) => {
                   const href = hrefOf(item, role);
                   const Icon = item.icon;

@@ -116,10 +116,10 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-zinc-200/80 bg-white/90 px-4 backdrop-blur sm:px-6 print:hidden">
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-3 bg-gradient-to-r from-brand-blue-dark via-brand-blue-dark to-brand-blue px-4 text-white shadow-md shadow-brand-blue-dark/20 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-gradient-to-r after:from-brand-orange after:via-brand-orange/70 after:to-transparent sm:px-6 print:hidden">
           <button
             type="button"
-            className="text-zinc-700 lg:hidden"
+            className="text-white lg:hidden"
             onClick={() => setSidebarOpen(true)}
             aria-label="Open menu"
           >
@@ -134,13 +134,13 @@ export function DashboardShell({
             <img
               src={COMPANY.logoMark}
               alt=""
-              className="h-9 w-9 object-contain"
+              className="h-10 w-10 rounded-xl bg-white object-contain p-1 shadow-sm"
             />
             <span className="hidden leading-tight sm:block lg:hidden xl:block">
               <span className="font-display block text-[15px] font-bold">
-                <span className="text-zinc-900">{COMPANY.name}</span>
+                <span className="text-white">{COMPANY.name}</span>
               </span>
-              <span className="block text-[10px] text-zinc-400">
+              <span className="block text-[10px] text-brand-orange">
                 {role === "ADMIN"
                   ? COMPANY.tagline
                   : accountTitle
@@ -169,21 +169,21 @@ export function DashboardShell({
 
           <form
             onSubmit={onSearchSubmit}
-            className="ml-auto hidden w-64 items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-4 py-2 xl:flex"
+            className="ml-auto hidden w-64 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 transition-colors focus-within:bg-white/20 xl:flex"
           >
-            <Search className="h-4 w-4 text-zinc-400" />
+            <Search className="h-4 w-4 text-blue-100" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search patients, staff, invoices..."
-              className="w-full bg-transparent text-sm outline-none placeholder:text-zinc-400"
+              className="w-full !bg-transparent text-sm !text-white !shadow-none outline-none placeholder:!text-blue-100/70"
             />
           </form>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3 xl:ml-0">
             <Link
               href={role === "ADMIN" ? "/dashboard" : "/dashboard#missed-visits"}
-              className="relative rounded-full p-2 text-zinc-500 hover:bg-zinc-100"
+              className="relative rounded-xl p-2 text-blue-50 hover:bg-white/10"
               aria-label={
                 notificationCount > 0
                   ? `Notifications: ${notificationCount} need attention`
@@ -209,7 +209,7 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => setCreateOpen((v) => !v)}
-                className="flex items-center gap-1 rounded-lg bg-brand-blue px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-blue-dark"
+                className="flex items-center gap-1 rounded-lg bg-brand-orange px-3 py-1.5 text-sm font-semibold text-brand-blue-dark shadow-sm transition-colors hover:bg-brand-orange-dark"
               >
                 <Plus className="h-4 w-4" />
                 <span className="hidden sm:inline">Create</span>
@@ -221,7 +221,7 @@ export function DashboardShell({
                     className="fixed inset-0 z-10"
                     onClick={() => setCreateOpen(false)}
                   />
-                  <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
+                  <div className="absolute right-0 z-20 mt-2 w-56 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 text-zinc-700 shadow-xl">
                     {CREATE_LINKS.filter((link) =>
                       // Admins add staff from Staff Management (with salary); the Chief C.O uses /staff/new.
                       link.href === "/staff/new"
@@ -237,7 +237,7 @@ export function DashboardShell({
                         key={link.href}
                         href={link.href}
                         onClick={() => setCreateOpen(false)}
-                        className="block px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50"
+                        className="block px-4 py-2 text-sm text-zinc-700 hover:bg-brand-blue-light hover:text-brand-blue"
                       >
                         {link.label}
                       </Link>
@@ -251,21 +251,21 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((v) => !v)}
-                className="flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-100"
+                className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white/10"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-blue-light text-sm font-semibold text-brand-blue">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-bold text-brand-blue ring-2 ring-brand-orange">
                   {fullName.charAt(0).toUpperCase()}
                 </span>
                 <span className="hidden text-left sm:block">
-                  <span className="block text-sm font-medium text-zinc-900">
+                  <span className="block text-sm font-medium text-white">
                     {fullName}
                   </span>
-                  <span className="block text-xs text-zinc-500">
+                  <span className="block text-xs text-blue-100">
                     {accountTitle ??
                       (role === "ADMIN" ? "Super Administrator" : isChiefCo ? "Chief C.O" : "Staff")}
                   </span>
                 </span>
-                <ChevronDown className="hidden h-3.5 w-3.5 text-zinc-400 sm:block" />
+                <ChevronDown className="hidden h-3.5 w-3.5 text-blue-200 sm:block" />
               </button>
               {userMenuOpen && (
                 <>
@@ -273,7 +273,7 @@ export function DashboardShell({
                     className="fixed inset-0 z-10"
                     onClick={() => setUserMenuOpen(false)}
                   />
-                  <div className="absolute right-0 z-20 mt-2 w-44 rounded-lg border border-zinc-200 bg-white py-1 shadow-lg">
+                  <div className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-xl">
                     <button
                       type="button"
                       onClick={onLogout}

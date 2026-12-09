@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "crons": [
     { "path": "/api/cron/visit-reminders?slot=MISSED", "schedule": "0 4 * * *" },
     { "path": "/api/cron/missing-checkins", "schedule": "30 4 * * *" },
