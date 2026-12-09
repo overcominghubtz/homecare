@@ -68,6 +68,7 @@ export interface WebsiteSummary {
   devices: { device: string; visitors: number }[];
   topClicks: { label: string; clicks: number }[];
   countries: { country: string; visitors: number }[];
+  social: { platform: string; visitors: number; clicks: number; bookings: number }[];
 }
 
 /** Everything the Marketing → Website tab shows, for the last `days` days. */
@@ -139,6 +140,30 @@ export async function getWebsiteSummary(days: number): Promise<WebsiteSummary> {
     [days]
   );
 
+  // Per social platform: visitors it sent, clicks on its icon, and requests it brought.
+  const hay = "lower(coalesce(utm_source, '') || ' ' || coalesce(referrer, '') || ' ' || CASE WHEN type = 'click' THEN coalesce(label, '') ELSE '' END)";
+  const social = await query<{ platform: string; visitors: string; clicks: string; bookings: string }>(
+    `WITH tagged AS (
+       SELECT *, CASE
+         WHEN ${hay} ~ 'instagram|(^|[^a-z])ig([^a-z]|$)' THEN 'Instagram'
+         WHEN ${hay} ~ 'tiktok' THEN 'TikTok'
+         WHEN ${hay} ~ 'facebook|fb.com|(^|[^a-z])fb([^a-z]|$)' THEN 'Facebook'
+         WHEN ${hay} ~ 'youtube|youtu.be' THEN 'YouTube'
+         WHEN ${hay} ~ 'linkedin' THEN 'LinkedIn'
+         WHEN ${hay} ~ 't.co/|twitter|social:x' THEN 'X'
+         WHEN ${hay} ~ 'google' THEN 'Google'
+       END AS platform
+       FROM website_events WHERE created_at >= ${since}
+     )
+     SELECT platform,
+            COUNT(DISTINCT visitor_id) FILTER (WHERE type = 'pageview') AS visitors,
+            COUNT(*) FILTER (WHERE type = 'click' AND label LIKE 'social:%') AS clicks,
+            COUNT(*) FILTER (WHERE type = 'booking') AS bookings
+       FROM tagged WHERE platform IS NOT NULL
+      GROUP BY platform ORDER BY 2 DESC, 3 DESC`,
+    [days]
+  );
+
   const n = (v: string | undefined) => Number(v ?? 0);
   const visitors = n(totals?.visitors);
   const bookings = n(totals?.bookings);
@@ -159,5 +184,6 @@ export async function getWebsiteSummary(days: number): Promise<WebsiteSummary> {
     devices: devices.map((d) => ({ device: d.device, visitors: n(d.visitors) })),
     topClicks: topClicks.map((c) => ({ label: c.label, clicks: n(c.clicks) })),
     countries: countries.map((c) => ({ country: c.country, visitors: n(c.visitors) })),
+    social: social.map((r) => ({ platform: r.platform, visitors: n(r.visitors), clicks: n(r.clicks), bookings: n(r.bookings) })),
   };
 }

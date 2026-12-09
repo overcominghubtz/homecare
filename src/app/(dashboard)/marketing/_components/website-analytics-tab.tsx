@@ -19,6 +19,7 @@ interface Summary {
   devices: { device: string; visitors: number }[];
   topClicks: { label: string; clicks: number }[];
   countries: { country: string; visitors: number }[];
+  social: { platform: string; visitors: number; clicks: number; bookings: number }[];
 }
 
 const RANGES = [7, 30, 90] as const;
@@ -199,6 +200,8 @@ export function WebsiteAnalyticsTab({ websiteUrl }: { websiteUrl?: string }) {
 
           <DailyChart daily={data.daily} />
 
+          <SocialTrafficTable rows={data.social} days={data.days} />
+
           <div className="grid gap-4 lg:grid-cols-3">
             <BarList
               title="Where visitors come from"
@@ -223,6 +226,76 @@ export function WebsiteAnalyticsTab({ websiteUrl }: { websiteUrl?: string }) {
           </p>
         </>
       )}
+    </div>
+  );
+}
+
+/** Visitors, icon clicks and booking requests per social platform. */
+export function SocialTrafficTable({ rows, days }: { rows: Summary["social"]; days: number }) {
+  return (
+    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+      <h3 className="mb-1 text-sm font-semibold text-zinc-900">Social media → website (last {days} days)</h3>
+      <p className="mb-3 text-xs text-zinc-500">
+        Visitors each platform sent to the website, clicks on its icon, and booking requests that came from it.
+      </p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-zinc-500">
+          No social traffic yet. Put <code>divinehomecare.netlify.app/links?utm_source=instagram</code> (or tiktok) in your bio.
+        </p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th className="py-2 pr-3">Platform</th>
+              <th className="py-2 pr-3 text-right">Visitors</th>
+              <th className="py-2 pr-3 text-right">Icon clicks</th>
+              <th className="py-2 text-right">Requests</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.platform} className="border-t border-zinc-100">
+                <td className="py-2 pr-3 font-medium text-zinc-800">{r.platform}</td>
+                <td className="py-2 pr-3 text-right tabular-nums">{r.visitors}</td>
+                <td className="py-2 pr-3 text-right tabular-nums">{r.clicks}</td>
+                <td className="py-2 text-right font-semibold tabular-nums">{r.bookings}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
+/** Loads the summary itself; used on the Social Media Reports tab. */
+export function SocialTrafficPanel() {
+  const [data, setData] = useState<Summary | null>(null);
+  const [days, setDays] = useState<number>(30);
+  useEffect(() => {
+    fetch(`/api/marketing/website-analytics?days=${days}`)
+      .then((r) => r.json())
+      .then((j) => setData(j.summary ?? null))
+      .catch(() => undefined);
+  }, [days]);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <div className="flex rounded-lg border border-zinc-200 bg-white p-0.5" role="group" aria-label="Date range">
+          {RANGES.map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setDays(r)}
+              aria-pressed={days === r}
+              className={`rounded-md px-3 py-1 text-sm font-medium ${days === r ? "bg-zinc-900 text-white" : "text-zinc-600 hover:bg-zinc-100"}`}
+            >
+              {r} days
+            </button>
+          ))}
+        </div>
+      </div>
+      {data ? <SocialTrafficTable rows={data.social} days={days} /> : <p className="text-sm text-zinc-500">Loading…</p>}
     </div>
   );
 }

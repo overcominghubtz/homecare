@@ -517,10 +517,12 @@ export async function listCallToday(includeBookings: boolean, business: "HOME_CA
     `SELECT 'lead' AS kind, id, name, phone, business, interest, status, next_follow_up::text AS next_follow_up,
             next_follow_up < ${today} AS overdue
        FROM marketing_leads
-      WHERE status NOT IN ('CONVERTED', 'NOT_INTERESTED') AND converted_booking_id IS NULL
+      WHERE status NOT IN ('CONVERTED', 'NOT_INTERESTED')
+        -- Linked to a booking: Admins follow it up on the booking; others on the lead.
+        AND (converted_booking_id IS NULL OR NOT $2::boolean)
         AND next_follow_up <= ${today}
         AND ($1::text IS NULL OR business IN ($1, 'BOTH'))`,
-    [business]
+    [business, includeBookings]
   );
   const bookings = includeBookings
     ? query<CallItem>(
@@ -713,4 +715,41 @@ export async function getMarketingDashboard(userId: string, month: string): Prom
     acceptedNotPaid: Number(tenders?.np ?? 0),
     myStrategies: strategies,
   };
+}
+
+/** Maps a website visitor's utm source/medium to a lead source. */
+export function leadSourceFromUtm(utmSource: string | null, utmMedium: string | null): LeadRow["source"] {
+  const s = (utmSource ?? "").toLowerCase();
+  const m = (utmMedium ?? "").toLowerCase();
+  if (/instagram|^ig$/.test(s)) return "INSTAGRAM";
+  if (/tiktok/.test(s)) return "TIKTOK";
+  if (/facebook|^fb$/.test(s)) return "FACEBOOK";
+  if (/whatsapp|^wa$/.test(s)) return "WHATSAPP";
+  if (["hospital", "doctor", "pharmacy", "community", "client"].includes(m)) return "REFERRAL";
+  if (m === "print") return "FIELD_VISIT";
+  return "WEBSITE";
+}
+
+/**
+ * A request from the website also lands in the Leads list, already linked to
+ * its booking, so Marketing can follow it up. Follow-up is due today.
+ */
+export async function createLeadFromWebsiteBooking(input: {
+  bookingId: string;
+  name: string;
+  phone: string;
+  interest: string;
+  location: string | null;
+  notes: string | null;
+  source: LeadRow["source"];
+  userId: string;
+}): Promise<string | null> {
+  const row = await queryOne<{ id: string }>(
+    `INSERT INTO marketing_leads (name, phone, location, business, interest, source, status, next_follow_up, notes,
+                                  converted_booking_id, created_by_id)
+     VALUES ($1, $2, $3, 'HOME_CARE', $4, $5, 'NEW', (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date, $6, $7, $8)
+     RETURNING id`,
+    [input.name, input.phone, input.location, input.interest, input.source, input.notes, input.bookingId, input.userId]
+  );
+  return row?.id ?? null;
 }

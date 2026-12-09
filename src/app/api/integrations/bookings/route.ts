@@ -6,6 +6,8 @@ import { createBooking } from "@/lib/repo/bookings";
 import { ensureIntegrationUser } from "@/lib/repo/integration-user";
 import { query } from "@/lib/db";
 import { notifyOnce, pushConfigured } from "@/lib/push";
+import { createLeadFromWebsiteBooking, leadSourceFromUtm } from "@/lib/repo/marketing-workspace";
+import { getOfficePhone, sendTemplate } from "@/lib/sms";
 
 /** Push alert to every approved admin; failures never block the booking. */
 async function alertAdmins(booking: { id: string }, name: string, service: string) {
@@ -89,6 +91,38 @@ export async function POST(req: NextRequest) {
   });
 
   await alertAdmins(booking, d.fullName, d.serviceType);
+
+  // Extra details the website sends alongside the booking.
+  const extra = (body ?? {}) as Record<string, unknown>;
+  const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
+  const utmSource = str(extra.utmSource, 100);
+  const utmMedium = str(extra.utmMedium, 30);
+  const location = str(extra.location, 200);
+
+  // Also in the Leads list, linked to this booking, for Marketing follow-up.
+  try {
+    await createLeadFromWebsiteBooking({
+      bookingId: booking.id,
+      name: d.fullName,
+      phone: d.phone,
+      interest: d.serviceType,
+      location,
+      notes: d.notes ? d.notes : null,
+      source: leadSourceFromUtm(utmSource, utmMedium),
+      userId: integrationUser.id,
+    });
+  } catch (e) {
+    console.error("lead from website booking failed", e);
+  }
+
+  // Automatic SMS (recorded even while no gateway is connected).
+  try {
+    const vars = { name: d.fullName.split(" ")[0], phone: d.phone, service: d.serviceType };
+    await sendTemplate("booking_received", d.phone, vars, { type: "booking", id: booking.id });
+    await sendTemplate("admin_alert", await getOfficePhone(), { ...vars, name: d.fullName }, { type: "booking", id: booking.id });
+  } catch (e) {
+    console.error("sms after website booking failed", e);
+  }
 
   return NextResponse.json({ booking }, { status: 201 });
 }

@@ -9,7 +9,8 @@ import {
   MessageSquareWarning,
   Settings as SettingsIcon,
 } from "@/components/icons";
-import { WebsiteAnalyticsTab } from "./website-analytics-tab";
+import { SocialTrafficPanel, WebsiteAnalyticsTab } from "./website-analytics-tab";
+import { SmsTab } from "./sms-tab";
 
 type Platform = "FACEBOOK" | "INSTAGRAM" | "WHATSAPP" | "TIKTOK" | "X" | "OTHER";
 
@@ -38,6 +39,7 @@ type MarketingTab =
   | "app"
   | "website"
   | "issues"
+  | "sms"
   | "settings";
 
 const TABS: { key: MarketingTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -46,6 +48,7 @@ const TABS: { key: MarketingTab; label: string; icon: React.ComponentType<{ clas
   { key: "social-reports", label: "Social Media Reports", icon: Users },
   { key: "app", label: "Company App", icon: Smartphone },
   { key: "website", label: "Website", icon: Globe },
+  { key: "sms", label: "SMS", icon: Send },
   { key: "issues", label: "Issues & Feedback", icon: MessageSquareWarning },
   { key: "settings", label: "Settings", icon: SettingsIcon },
 ];
@@ -87,6 +90,7 @@ export function MarketingView() {
         title="Issues & Feedback"
         message="There isn't an issue/feedback tracker set up yet. This tab is reserved for when one is built — it will show real reported issues and their status here, not placeholder counts."
       />}
+      {tab === "sms" && <SmsTab />}
       {tab === "settings" && <LinksTab />}
     </div>
   );
@@ -139,6 +143,7 @@ function SocialReportsTab() {
 
   return (
     <div className="flex flex-col gap-4">
+      <SocialTrafficPanel />
       <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
@@ -146,7 +151,7 @@ function SocialReportsTab() {
           </span>
           <div>
             <h2 className="text-sm font-semibold text-zinc-900">
-              Followers, reach and engagement aren&apos;t connected yet
+              Followers, reach and likes need each platform&apos;s own API
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
               These numbers can only come from each platform&apos;s official API
