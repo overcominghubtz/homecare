@@ -16,11 +16,11 @@
 
 export const COMPANY = {
   /** Jina la biashara, mf. "Jina Home Care" */
-  name: "",
+  name: "Divine Home Care",
   /** Jina rasmi la kisheria, mf. "Jina Home Care Services Ltd" */
-  legalName: "",
+  legalName: "Divine Home Care Services",
   /** Kauli mbiu fupi */
-  tagline: "",
+  tagline: "Exceptional Care. Dignity at Home.",
   website: "",
   email: "",
   social: "",
@@ -34,12 +34,12 @@ export const COMPANY = {
   logoIcon: "/logo-icon.png",
 } as const;
 
-/** Rangi za PDF/print. Kwa sasa ni kijivu (hazina brand). */
+/** Rangi za PDF/print: bluu na dhahabu ya Divine. */
 export const COLORS = {
-  primary: "#3f3f46",
-  accent: "#71717a",
-  light: "#fafafa",
-  line: "#e4e4e7",
+  primary: "#0B4FB3",
+  accent: "#F2A900",
+  light: "#F5F8FD",
+  line: "#DCE5F2",
   gray: "#6B7280",
 } as const;
 

@@ -28,8 +28,20 @@ pekee, kwa mpangilio huu:
 
 ```bash
 psql "$DATABASE_URL" -f prisma/init.sql
-for f in prisma/migrations/*.sql; do psql "$DATABASE_URL" -f "$f"; done
+for f in 20261114_push_notifications 20261116_password_reset_codes \
+         20261118_booking_followups 20261120_staff_attendance \
+         20261124_part_time_visits 20261209_an_group 20261209_an_tender_items \
+         20261209_attendance_no_gps 20261209_attendance_place \
+         20261209_marketing_workspace 20261209_marketing_profession \
+         20261209_lead_followups 20261210_lead_to_booking; do
+  psql "$DATABASE_URL" -f "prisma/migrations/$f.sql"
+done
 ```
+
+Mpangilio ni muhimu: `lead_followups` inahitaji `marketing_workspace` iwe
+imeshaendeshwa.
+
+Database ya Neon iliyounganishwa tayari ina muundo huu wote (bila data).
 
 Hakuna rekodi itakayoingia. Admin wa kwanza anajisajili kwenye `/register`
 kwa kutumia `ADMIN_SIGNUP_SECRET` uliyoweka kwenye `.env.local`.

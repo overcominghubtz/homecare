@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f7f8;
+  --background: #f3f7fd;
   --foreground: #171717;
   color-scheme: light;
 }
@@ -15,14 +15,13 @@
 }
 
 @theme {
-  /* RANGI ZA BRAND: weka rangi zako hapa. Kwa sasa ni kijivu (tupu).
-     brand-blue = rangi kuu, brand-orange = rangi ya pili (accent). */
-  --color-brand-blue: #3f3f46;
-  --color-brand-blue-dark: #27272a;
-  --color-brand-blue-light: #f4f4f5;
-  --color-brand-orange: #71717a;
-  --color-brand-orange-dark: #52525b;
-  --color-brand-orange-light: #f4f4f5;
+  /* RANGI ZA BRAND (Divine): brand-blue = bluu kuu, brand-orange = dhahabu. */
+  --color-brand-blue: #0b5fd0;
+  --color-brand-blue-dark: #0a3f9e;
+  --color-brand-blue-light: #e8f0fc;
+  --color-brand-orange: #f2a900;
+  --color-brand-orange-dark: #d18f00;
+  --color-brand-orange-light: #fef6e0;
 
   /* Softer, layered shadows and rounder corners */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);

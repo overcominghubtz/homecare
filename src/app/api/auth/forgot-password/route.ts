@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#18181b">
 <p>Hello ${escapeHtml(user.full_name)},</p>
 <p>Your password reset code is:</p>
-<p style="font-size:28px;font-weight:700;letter-spacing:6px;color:#3f3f46">${code}</p>
+<p style="font-size:28px;font-weight:700;letter-spacing:6px;color:#0b5fd0">${code}</p>
 <p>Use it within ${RESET_CODE_TTL_MINUTES} minutes. Don't share this code with anyone.</p>
 <p style="color:#71717a">If you didn't ask to reset your password, ignore this message; your password won't change.</p>
 <p>${escapeHtml(COMPANY.name)}</p>
